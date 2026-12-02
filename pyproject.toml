@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ovoz-bot"
+version = "0.1.0"
+description = "O'zbekcha erkin nutq yig'ish uchun Telegram bot (uzbek-voice)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "uzbek-voice" }]
+dependencies = ["aiogram>=3.4,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+ovoz-bot = "ovoz_bot.bot:main"
+
+[project.urls]
+Homepage = "https://github.com/uzbek-voice/ovoz-bot"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ovoz_bot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
