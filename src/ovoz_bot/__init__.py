@@ -1,3 +1,3 @@
-"""ovoz-bot — o'zbekcha erkin nutq yig'ish uchun Telegram bot."""
+"""ovoz-bot — ovozli xabarni o'zbekcha matnga o'giruvchi Telegram bot. Hech narsa saqlamaydi."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

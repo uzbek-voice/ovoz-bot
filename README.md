@@ -1,45 +1,39 @@
 # ovoz-bot
 
-O'zbekcha **erkin (tabiiy) nutq** yig'ish uchun Telegram bot.
+Ovozli xabarni **o'zbekcha matnga** o'giruvchi Telegram bot. Ochiq, bepul va **hech narsa saqlamaydi**.
 
-[uzbek-voice](https://github.com/uzbek-voice) loyihasining bir qismi. Ochiq ma'lumotlarning deyarli hammasi o'qib aytilgan nutq;
-erkin suhbat, turli shevalar va oddiy telefon mikrofonidagi yozuvlar esa yetishmaydi. Bot aynan shularni yig'adi.
+[uzbek-voice](https://github.com/uzbek-voice) loyihasining bir qismi.
 
 ## Qanday ishlaydi
 
-1. `/start` → loyiha haqida qisqa ma'lumot va **rozilik** (to'liq matn: [consent/rozilik.md](consent/rozilik.md)).
-2. Viloyat, yosh guruhi, jins (sheva va talaffuz bo'yicha muvozanat uchun; "Aytmayman" ham bor).
-3. Bot savol beradi ([prompts/savollar.txt](prompts/savollar.txt)), odam **ovozli xabar** bilan erkin javob beradi.
-4. Javob saqlanadi va keyingi savol beriladi. Har bir odamga u hali javob bermagan va umuman eng kam javob olgan savol tushadi.
+1. Foydalanuvchi ovozli xabar yoki audio fayl yuboradi.
+2. Bot audioni vaqtinchalik faylga yuklaydi va matnga o'giradi.
+3. Matnni javob qilib yuboradi va audioni **darhol o'chiradi** (xato bo'lsa ham).
 
-Buyruqlar: `/keyingi` (boshqa savol), `/statistika`, `/rozilik`, `/ochirish` (barcha yozuvlarni o'chirish), `/yordam`.
+Buyruqlar: `/start`, `/yordam`. Ovoz 5 daqiqagacha (`MAX_SECONDS`), fayl 20 MB gacha (Telegram cheklovi).
 
-## Maxfiylik
+## Nima saqlanmaydi
 
-* Telegram ID, ism va telefon raqami **saqlanmaydi**. O'rniga `SPEAKER_SECRET` bilan hisoblangan taxallus (HMAC) saqlanadi.
-* `/ochirish` odamning barcha yozuvlari va ma'lumotlarini darhol o'chiradi.
-* Yozuvlar O'zbekistondagi serverda saqlanishi kerak (`DATA_DIR`).
-* Savollar shaxsiy ma'lumot so'ramaydi; botda ham "ism, manzil, telefon raqamini aytmang" deb eslatiladi.
-
-## Litsenziya va huquqiy tomoni
-
-| Nima | Litsenziya |
+| | |
 |---|---|
-| Kod | MIT |
-| Yig'ilgan yozuvlar va ularning matni | CC BY 4.0 (ma'lumot uchun MIT'ning ekvivalenti: har qanday, jumladan tijoriy foydalanish, faqat manbani ko'rsatish sharti bilan) |
+| Audio | Faqat matnga o'girish vaqtida vaqtinchalik faylda turadi, keyin o'chiriladi |
+| Matn | Faqat foydalanuvchiga yuboriladi |
+| Foydalanuvchi ma'lumotlari | Yo'q: ID, ism, telefon raqami yozilmaydi; bazaning o'zi yo'q |
+| Loglar | Faqat audio uzunligi va ishlov vaqti |
 
-Rozilik matni ([consent/rozilik.md](consent/rozilik.md)) "Shaxsga doir ma'lumotlar to'g'risida"gi Qonun (O'RQ-547) talablariga moslab yozilgan:
-operator, maqsad, ma'lumotlar tarkibi, kimlar kirishi, ochiq e'lon va chet elga uzatish, saqlash joyi va muddati, sub'ekt huquqlari, rozilikni qaytarib olish.
-Matn versiyalangan: o'zgarsa, bot hammadan qaytadan rozilik so'raydi.
+Bu kafolat testlar bilan tekshiriladi ([tests/test_transcriber.py](tests/test_transcriber.py)): vaqtinchalik fayl muvaffaqiyatda ham, xatoda ham o'chiriladi.
+Docker'da `--tmpfs /tmp` bilan ishga tushirsangiz, audio diskka umuman tushmaydi.
 
-### Ishga tushirishdan oldin bajarilishi shart
+Ovozli xabarning o'zi foydalanuvchining Telegram chatida qoladi. Bu Telegram'ga bog'liq, botga emas.
 
-- [ ] `consent/rozilik.md` dagi `[TO'LDIRING ...]` joylari: operator (jismoniy yoki yuridik shaxs) nomi, manzili va aloqa uchun email. To'ldirilmaguncha bot ishga tushmaydi.
-- [ ] Server O'zbekiston hududida (`DATA_DIR`). Qonunning 27¹-moddasi: O'zbekiston fuqarolarining shaxsga doir ma'lumotlari mamlakat ichidagi bazalarda yig'iladi va saqlanadi.
-- [ ] Ma'lumotlar bazasini shaxsga doir ma'lumotlar bazalarining davlat reyestrida ro'yxatdan o'tkazish.
-- [ ] Ichki tartib: kim ma'lumotga kira oladi, tekshiruvchi ko'ngillilardan maxfiylik majburiyati, zaxira nusxa va shifrlash.
-- [ ] Ochiq to'plamni Hugging Face'da cheklangan kirish (gated) bilan e'lon qilish: yuklab oluvchi ovoz egasini aniqlashga urinmaslik va ovozni klonlamaslik shartiga rozi bo'ladi.
-- [ ] Yuqoridagilarni amaldagi qonunchilik bo'yicha mutaxassis bilan yakuniy tekshirish: qonun va qoidalar o'zgarib turadi.
+## STT backend
+
+| `STT_BACKEND` | Nima |
+|---|---|
+| `gigaam` (standart) | [GigaAM-Multilingual-v2](https://huggingface.co/ai-sage/GigaAM-Multilingual-v2) (MIT) shu serverning o'zida ishlaydi |
+| `http` | Tashqi STT server, OpenAI uslubidagi `/v1/audio/transcriptions` (masalan, keyinchalik [uzstt](https://github.com/uzbek-voice/uzstt) serveri) |
+
+Hozircha GigaAM-v2. O'zimizning uzstt modelimiz tayyor bo'lgach, unga `STT_BACKEND=http` bilan yoki model nomini almashtirib o'tiladi.
 
 ## Ishga tushirish
 
@@ -50,13 +44,7 @@ Matn versiyalangan: o'zgarsa, bot hammadan qaytadan rozilik so'raydi.
    cp .env.example .env
    ```
 
-   `.env` ichida `BOT_TOKEN` va `SPEAKER_SECRET` ni to'ldiring. Maxfiy kalit yaratish:
-
-   ```bash
-   python -c "import secrets; print(secrets.token_hex(32))"
-   ```
-
-   `SPEAKER_SECRET` ni yo'qotmang va o'zgartirmang: aks holda eski yozuvchilar yangi taxallus oladi va ularning yozuvlarini o'chirib bo'lmaydi.
+   `.env` ichida `BOT_TOKEN` ni to'ldiring.
 
 3. Docker bilan:
 
@@ -65,23 +53,24 @@ Matn versiyalangan: o'zgarsa, bot hammadan qaytadan rozilik so'raydi.
    ```
 
    ```bash
-   docker run -d --name ovoz-bot --env-file .env -v /srv/ovoz-data:/data ovoz-bot
+   docker run -d --name ovoz-bot --env-file .env --tmpfs /tmp -v ovoz-models:/models ovoz-bot
    ```
 
-   Yoki to'g'ridan-to'g'ri:
+   Birinchi ishga tushishda model (~3 GB) yuklab olinadi va `ovoz-models` ga keshlanadi.
+
+   Yoki to'g'ridan-to'g'ri (ffmpeg o'rnatilgan bo'lishi kerak):
 
    ```bash
-   pip install -e . && set -a && . ./.env && set +a && ovoz-bot
+   pip install -e '.[gigaam]' && set -a && . ./.env && set +a && ovoz-bot
    ```
 
-## Ma'lumotni eksport qilish
+**Server talablari (GigaAM, CPU):** kamida 8 GB RAM (model ~0.8 mlrd parametr). GPU bo'lsa ancha tez ishlaydi. Bir vaqtda nechta audio ishlanishini `MAX_CONCURRENCY` belgilaydi.
 
-```bash
-python -m ovoz_bot.export --data-dir /srv/ovoz-data --out ovoz_manifest.jsonl
-```
+## Hali tekshirilmagan
 
-Natija — [uzstt](https://github.com/uzbek-voice/uzstt) manifest formati: matn bo'sh (`"text": ""`), `domain: spontaneous`, viloyat va yosh guruhi bilan.
-Keyin uzstt'da avtomatik belgilanadi (`uzstt.pseudolabel.agreement`) va odam tekshiradi.
+* Haqiqiy Telegram va GigaAM modeli bilan sinov (bot mantig'i va maxfiylik testlari soxta backend bilan o'tadi).
+* GigaAM'da o'zbek tili uchun aniq til tegi hujjatlarda ko'rsatilmagan, standart qiymat — `auto`.
+* 25 soniyadan uzun audio GigaAM'ning `transcribe_longform` metodi orqali ishlanadi (agar model bu metodni taqdim etsa); bu hali real audioda sinalmagan.
 
 ## Ishlab chiqish
 
@@ -93,13 +82,15 @@ pip install -e '.[dev]'
 pytest && ruff check . && ruff format --check .
 ```
 
-Savollar qo'shish: `prompts/savollar.txt` ga yangi qator. Savol matni o'zgarsa, u yangi savol hisoblanadi.
+## Litsenziya
+
+MIT
 
 ---
 
 ## English
 
-`ovoz-bot` is a Telegram bot that collects spontaneous Uzbek speech: it asks open-ended questions
-and users reply with voice messages. It stores pseudonymous speaker IDs (HMAC, no Telegram IDs),
-region/age/gender for balance, supports self-service deletion and exports a manifest for the
-`uzstt` pseudo-labeling pipeline. Built with aiogram 3. MIT licensed.
+`ovoz-bot` is a Telegram bot that turns Uzbek voice messages into text. It stores nothing: audio
+lives in a temporary file only while it is transcribed and is deleted right after (also on errors);
+there is no database and logs contain only durations. The STT engine is GigaAM-Multilingual-v2
+(MIT) running locally, or any OpenAI-compatible `/v1/audio/transcriptions` server. MIT licensed.

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ovoz-bot"
-version = "0.1.0"
-description = "O'zbekcha erkin nutq yig'ish uchun Telegram bot (uzbek-voice)"
+version = "0.2.0"
+description = "Ovozli xabarni o'zbekcha matnga o'giruvchi Telegram bot. Hech narsa saqlamaydi (uzbek-voice)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -13,6 +13,18 @@ authors = [{ name = "uzbek-voice" }]
 dependencies = ["aiogram>=3.4,<4"]
 
 [project.optional-dependencies]
+# GigaAM-Multilingual-v2 model kartochkasidagi ro'yxat
+gigaam = [
+    "torch",
+    "transformers<5",
+    "numpy",
+    "onnx",
+    "onnxruntime",
+    "hydra-core",
+    "omegaconf",
+    "sentencepiece",
+    "tqdm",
+]
 dev = ["pytest>=7", "ruff>=0.5"]
 
 [project.scripts]

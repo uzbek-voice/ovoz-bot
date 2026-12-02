@@ -11,10 +11,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
-
-# Yig'ilgan yozuvlar va baza hech qachon git'ga tushmaydi
-data/
-*.sqlite3
 *.ogg
 *.wav
-*.jsonl
+*.mp3
