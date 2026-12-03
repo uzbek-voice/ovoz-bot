@@ -24,6 +24,9 @@ gigaam = [
     "omegaconf",
     "sentencepiece",
     "tqdm",
+    # kartochkada yo'q, lekin modeling_gigaam.py import qiladi
+    "soundfile",
+    "torchaudio",
 ]
 dev = ["pytest>=7", "ruff>=0.5"]
 

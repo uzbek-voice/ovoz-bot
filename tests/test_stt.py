@@ -40,6 +40,22 @@ def test_gigaam_bad_head():
         GigaAMBackend(model=FakeGigaAM(), head="boshqa")
 
 
+def test_gigaam_empty_short_result_retries_longform():
+    # Real modelda: pauzali 14 s audio qisqa yo'lda bo'sh, longform'da to'liq chiqdi
+    model = FakeGigaAM()
+    model.transcribe = lambda path, language=None: (
+        model.calls.append(("short", language)) or {"e2e": SimpleNamespace(text="  ")}
+    )
+    backend = GigaAMBackend(model=model, head="e2e")
+    assert asyncio.run(backend.transcribe("a.ogg", 14)) == "Birinchi gap. Ikkinchi gap."
+    assert model.calls == [("short", "auto"), ("long", None)]
+
+
+def test_gigaam_empty_without_longform_stays_empty():
+    model = SimpleNamespace(transcribe=lambda path, language=None: {"e2e": SimpleNamespace(text="")})
+    assert asyncio.run(GigaAMBackend(model=model).transcribe("a.ogg", 5)) == ""
+
+
 def test_gigaam_without_longform_falls_back():
     model = SimpleNamespace(transcribe=lambda path, language=None: {"e2e": SimpleNamespace(text="uzun matn")})
     backend = GigaAMBackend(model=model)

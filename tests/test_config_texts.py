@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from ovoz_bot import texts
@@ -10,6 +12,8 @@ def test_config_defaults():
     assert c.gigaam_head == "e2e"
     assert c.max_seconds == 300 and c.max_concurrency == 1
     assert c.device is None and c.tmp_dir is None
+    # trust_remote_code=True: branch nomi emas, aniq commit
+    assert re.fullmatch(r"[0-9a-f]{40}", c.gigaam_revision)
 
 
 def test_config_overrides():

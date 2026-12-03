@@ -8,7 +8,7 @@ from typing import Any, Protocol
 
 import aiohttp
 
-from .config import Config
+from .config import GIGAAM_REVISION, Config
 
 
 class Backend(Protocol):
@@ -18,14 +18,18 @@ class Backend(Protocol):
 class GigaAMBackend:
     """GigaAM-Multilingual-v2 (MIT) — model shu serverning o'zida ishlaydi.
 
-    Model ``trust_remote_code=True`` bilan yuklanadi: ``GIGAAM_REVISION`` ni aniq
-    commit hash'ga mahkamlang.
+    Model ``trust_remote_code=True`` bilan yuklanadi, shuning uchun ``revision``
+    standart holatda aniq commit hash'ga mahkamlangan.
+
+    ``longform_after`` soniyadan uzun audio ``transcribe_longform`` (modelning ichidagi
+    VAD) bilan ishlanadi. Qisqa yo'l bo'sh natija qaytarsa ham longform bilan qayta
+    uriniladi: pauzali audioda qisqa yo'l ba'zan hech narsa chiqarmaydi.
     """
 
     def __init__(
         self,
         model_name: str = "ai-sage/GigaAM-Multilingual-v2",
-        revision: str = "rnnt",
+        revision: str = GIGAAM_REVISION,
         language: str = "auto",
         head: str = "e2e",
         device: str | None = None,
@@ -55,11 +59,13 @@ class GigaAMBackend:
         ).eval()
 
     def _transcribe_sync(self, path: str, duration: float) -> str:
-        if duration > self.longform_after and hasattr(self.model, "transcribe_longform"):
-            result = self.model.transcribe_longform(path)
-            return " ".join(seg.text.strip() for seg in result[self.head].segments).strip()
-        result = self.model.transcribe(path, language=self.language)
-        return result[self.head].text.strip()
+        longform = hasattr(self.model, "transcribe_longform")
+        if not (longform and duration > self.longform_after):
+            text = self.model.transcribe(path, language=self.language)[self.head].text.strip()
+            if text or not longform:
+                return text
+        result = self.model.transcribe_longform(path)
+        return " ".join(seg.text.strip() for seg in result[self.head].segments).strip()
 
     async def transcribe(self, path: str, duration: float) -> str:
         return await asyncio.to_thread(self._transcribe_sync, path, duration)

@@ -56,7 +56,7 @@ Hozircha GigaAM-v2. O'zimizning uzstt modelimiz tayyor bo'lgach, unga `STT_BACKE
    docker run -d --name ovoz-bot --env-file .env --tmpfs /tmp -v ovoz-models:/models ovoz-bot
    ```
 
-   Birinchi ishga tushishda model (~3 GB) yuklab olinadi va `ovoz-models` ga keshlanadi.
+   Birinchi ishga tushishda model (~1.6 GB) yuklab olinadi va `ovoz-models` ga keshlanadi.
 
    Yoki to'g'ridan-to'g'ri (ffmpeg o'rnatilgan bo'lishi kerak):
 
@@ -64,13 +64,15 @@ Hozircha GigaAM-v2. O'zimizning uzstt modelimiz tayyor bo'lgach, unga `STT_BACKE
    pip install -e '.[gigaam]' && set -a && . ./.env && set +a && ovoz-bot
    ```
 
-**Server talablari (GigaAM, CPU):** kamida 8 GB RAM (model ~0.8 mlrd parametr). GPU bo'lsa ancha tez ishlaydi. Bir vaqtda nechta audio ishlanishini `MAX_CONCURRENCY` belgilaydi.
+**Server talablari (GigaAM, CPU):** kamida 12 GB RAM. O'lchovda (`MAX_CONCURRENCY=1`, 61 s gacha audio) bot jarayoni eng ko'pi 6.4 GB ishlatdi; 30% zaxira bilan 8.4 GB, OS bilan 12 GB. GPU shart emas: 20 yadroli CPU'da 1 daqiqalik audio ~6 s da ishlanadi (GPU bilan ~0.8 s). Bir vaqtda nechta audio ishlanishini `MAX_CONCURRENCY` belgilaydi.
 
 ## Hali tekshirilmagan
 
-* Haqiqiy Telegram va GigaAM modeli bilan sinov (bot mantig'i va maxfiylik testlari soxta backend bilan o'tadi).
-* GigaAM'da o'zbek tili uchun aniq til tegi hujjatlarda ko'rsatilmagan, standart qiymat — `auto`.
-* 25 soniyadan uzun audio GigaAM'ning `transcribe_longform` metodi orqali ishlanadi (agar model bu metodni taqdim etsa); bu hali real audioda sinalmagan.
+* Haqiqiy Telegram bilan sinov (bot mantig'i va maxfiylik testlari soxta backend bilan o'tadi). `GigaAMBackend` haqiqiy model bilan 19 ta ovozli xabarda (7–61 s) sinalgan.
+* 61 soniyadan uzun audio (bot 5 daqiqagacha qabul qiladi): tezlik va RAM o'lchanmagan.
+
+Til tegi: model `uz` ni ham qabul qiladi, lekin sinovda `auto` yaxshiroq natija berdi, shuning uchun standart — `auto`.
+25 soniyadan uzun audio, shuningdek qisqa yo'l bo'sh natija qaytargan audio (pauzali nutqda bo'ladi) `transcribe_longform` (modelning ichidagi VAD) orqali ishlanadi.
 
 ## Ishlab chiqish
 

@@ -4,13 +4,17 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+# GigaAM "rnnt" branchining 2026-12-02 dagi commit'i. Model trust_remote_code=True bilan
+# yuklanadi, shuning uchun branch emas, aniq commit.
+GIGAAM_REVISION = "c21483b5e185ff32f6fb2e2c801f92f4e7fbfee8"
+
 
 @dataclass(frozen=True)
 class Config:
     bot_token: str
     stt_backend: str = "gigaam"
     gigaam_model: str = "ai-sage/GigaAM-Multilingual-v2"
-    gigaam_revision: str = "rnnt"
+    gigaam_revision: str = GIGAAM_REVISION
     gigaam_language: str = "auto"
     gigaam_head: str = "e2e"
     device: str | None = None
